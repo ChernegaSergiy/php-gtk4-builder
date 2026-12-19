@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Each tests/*Test.php file registers cases with test().
  */
 
-require_once __DIR__ . '/../src/autoload.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 final class TestFailure extends RuntimeException
 {
