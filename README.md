@@ -1,8 +1,6 @@
 # php-gtk4-builder
 
-Packages applications written with [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4)
-as a **PHAR**, an **RPM**, a **Flatpak** or an **AppImage**, driven by a single
-`gtk4-app.json`. No dependencies beyond PHP 8.1+ (`phar`, `json`); no shell scripts.
+Packages applications written with [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) as a **PHAR**, an **RPM**, a **Flatpak** or an **AppImage**, driven by a single `gtk4-app.json`. No dependencies beyond PHP 8.1+ (`phar`, `json`); no shell scripts.
 
 ```sh
 gtk4-build phar       # dist/notes.phar
@@ -25,8 +23,7 @@ or clone this repository and run `bin/gtk4-build`.
 
 ## gtk4-app.json
 
-See [examples/gtk4-app.json](examples/gtk4-app.json). Paths are relative to the file and
-cannot leave the project directory.
+See [examples/gtk4-app.json](examples/gtk4-app.json). Paths are relative to the file and cannot leave the project directory.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
