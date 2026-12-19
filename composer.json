@@ -1,0 +1,27 @@
+{
+    "name": "chernegasergiy/php-gtk4-builder",
+    "description": "Packages php-gtk4 applications as PHAR, RPM, Flatpak and AppImage from a single gtk4-app.json.",
+    "type": "library",
+    "license": "LicenseRef-CSSM-Unlimited-2.0",
+    "keywords": ["gtk4", "php-gtk4", "phar", "rpm", "flatpak", "appimage", "packaging"],
+    "authors": [
+        {
+            "name": "Serhii Cherneha",
+            "email": "chernegasergiy3@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-phar": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "ChernegaSergiy\\Gtk4Builder\\": "src/"
+        }
+    },
+    "bin": ["bin/gtk4-build"],
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}
