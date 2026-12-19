@@ -15,6 +15,30 @@ final class AppImageTargetTest extends \PHPUnit\Framework\TestCase
         self::assertSame(['--icon-file', '/b/h.svg', '--plugin', 'gtk'], array_slice($cmd, -4));
     }
 
+    public function testGtkHookLeavesThemeSelectionToLibadwaitaUnlessOverridden(): void
+    {
+        $target = new AppImageTarget();
+        $hook = <<<'SH'
+set -eu
+GTK_THEME_VARIANT=light
+APPIMAGE_GTK_THEME="${APPIMAGE_GTK_THEME:-"Adwaita:$GTK_THEME_VARIANT"}" # default
+export GTK_THEME="$APPIMAGE_GTK_THEME" # forced
+printf '%s' "${GTK_THEME:-unset}"
+SH;
+        $script = $target->preserveGtkTheme($hook);
+        foreach ([
+            [[], 'unset'],
+            [['GTK_THEME=Custom'], 'Custom'],
+            [['APPIMAGE_GTK_THEME=Adwaita:dark'], 'Adwaita:dark'],
+        ] as [$environment, $expected]) {
+            self::assertSame($expected, \ChernegaSergiy\Gtk4Builder\Process::capture(
+                ['env', '-i', ...$environment, '/bin/sh', '-c', $script]
+            ));
+        }
+        $custom = 'export GTK_THEME="$APPIMAGE_GTK_THEME"';
+        self::assertSame($custom, $target->preserveGtkTheme($custom));
+    }
+
     public function testNoIconMeansNoIconFile(): void
     {
         $cmd = (new AppImageTarget())->linuxdeployCommand('ld', '/a', 's', '/d', null, []);

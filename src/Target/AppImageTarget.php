@@ -118,6 +118,15 @@ final class AppImageTarget implements TargetInterface
             $env
         );
 
+        $hook = "$appDir/apprun-hooks/linuxdeploy-plugin-gtk.sh";
+        if (is_file($hook)) {
+            $script = file_get_contents($hook);
+            if ($script === false) {
+                throw new \RuntimeException("Cannot read GTK hook: $hook");
+            }
+            Filesystem::write($hook, $this->preserveGtkTheme($script), 0755);
+        }
+
         if ($plugins !== []) {
             $dir = "$appDir/usr/lib/gstreamer-1.0";
             Filesystem::ensureDir($dir);
@@ -134,6 +143,23 @@ final class AppImageTarget implements TargetInterface
         Process::run([$this->tool('appimagetool'), $appDir, $output], $config->path('build'), $env);
 
         return $output;
+    }
+
+    public function preserveGtkTheme(string $script): string
+    {
+        // The GTK plugin forces a GTK theme over libadwaita's own stylesheet.
+        // Keep explicit overrides and leave other plugin versions untouched.
+        $default = 'APPIMAGE_GTK_THEME="${APPIMAGE_GTK_THEME:-"Adwaita:$GTK_THEME_VARIANT"}"';
+        $export = 'export GTK_THEME="$APPIMAGE_GTK_THEME"';
+        if (!str_contains($script, $default) || !str_contains($script, $export)) {
+            return $script;
+        }
+
+        return str_replace(
+            [$default, $export],
+            ['', 'if [ -n "${APPIMAGE_GTK_THEME:-}" ]; then export GTK_THEME="$APPIMAGE_GTK_THEME"; fi'],
+            $script
+        );
     }
 
     /**
