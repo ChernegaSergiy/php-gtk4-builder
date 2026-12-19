@@ -75,7 +75,7 @@ Bundles the `php` running the builder together with `gtk4.so` and any other shar
 ## Development
 
 ```sh
-php -d phar.readonly=0 tests/run.php      # or: composer test
+composer test
 ```
 
 ## Contributing

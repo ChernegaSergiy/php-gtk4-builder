@@ -27,21 +27,26 @@ function fixtureProject(): string
     return $dir;
 }
 
-test('cli: help, version and errors', function (): void {
-    [$code, $out] = runCli(['--help']);
-    assertSame(0, $code);
-    assertContains('Usage: gtk4-build', $out);
-    assertContains('gtk4-build 0.1.0', runCli(['-V'])[1]);
-    assertSame(1, runCli([])[0]);
-    assertContains('Unknown command', runCli(['nope'])[2]);
-    assertContains('Unknown option', runCli(['--zzz'])[2]);
-    assertContains('not found', runCli(['phar', '-c', '/nonexistent.json'])[2]);
-});
+final class CliTest extends \PHPUnit\Framework\TestCase
+{
+    public function testHelpVersionAndErrors(): void
+    {
+        [$code, $out] = runCli(['--help']);
+        self::assertSame(0, $code);
+        self::assertStringContainsString('Usage: gtk4-build', $out);
+        self::assertStringContainsString('gtk4-build 0.1.0', runCli(['-V'])[1]);
+        self::assertSame(1, runCli([])[0]);
+        self::assertStringContainsString('Unknown command', runCli(['nope'])[2]);
+        self::assertStringContainsString('Unknown option', runCli(['--zzz'])[2]);
+        self::assertStringContainsString('not found', runCli(['phar', '-c', '/nonexistent.json'])[2]);
+    }
 
-test('cli: phar command writes dist/<slug>.phar', function (): void {
-    $dir = fixtureProject();
-    [$code, $out] = runCli(['phar', "--config=$dir/gtk4-app.json"]);
-    assertSame(0, $code);
-    assertContains('Built dist/hello.phar', $out);
-    assertTrue(is_executable("$dir/dist/hello.phar"));
-});
+    public function testPharCommandWritesDistSlugPhar(): void
+    {
+        $dir = fixtureProject();
+        [$code, $out] = runCli(['phar', "--config=$dir/gtk4-app.json"]);
+        self::assertSame(0, $code);
+        self::assertStringContainsString('Built dist/hello.phar', $out);
+        self::assertTrue(is_executable("$dir/dist/hello.phar"));
+    }
+}

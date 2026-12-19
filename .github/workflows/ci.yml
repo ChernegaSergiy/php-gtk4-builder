@@ -17,4 +17,4 @@ jobs:
           php-version: ${{ matrix.php }}
           ini-values: phar.readonly=0
       - run: composer install --no-interaction --prefer-dist
-      - run: php -d phar.readonly=0 tests/run.php
+      - run: composer test
