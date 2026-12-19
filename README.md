@@ -69,3 +69,7 @@ Bundles the `php` running the builder together with `gtk4.so` and any other shar
 ```sh
 php -d phar.readonly=0 tests/run.php      # or: composer test
 ```
+
+## License
+
+This library is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
