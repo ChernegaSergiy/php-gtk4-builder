@@ -1,0 +1,24 @@
+{
+  "id": "ua.chernegasergiy.Codance",
+  "name": "Codance",
+  "version": "0.1.0",
+  "entry": "bin/codance",
+  "icon": "assets/icon.svg",
+  "include": ["src", "assets", "vendor"],
+  "summary": "A code editor written with php-gtk4",
+  "license": "MIT",
+  "categories": ["Development", "TextEditor", "GTK"],
+  "maintainer": "Serhii Cherneha <chernegasergiy3@gmail.com>",
+  "php": {
+    "minVersion": "8.1",
+    "extensions": ["ffi", "mbstring", "json", "phar"]
+  },
+  "deps": {
+    "rpm": ["gstreamer1-plugins-base", "gstreamer1-plugins-good"],
+    "flatpakRuntime": "org.gnome.Platform//47"
+  },
+  "flatpak": {
+    "php": { "version": "8.4.29" },
+    "phpGtk4": { "url": "https://github.com/ChernegaSergiy/php-gtk4.git", "tag": "v0.2.0" }
+  }
+}
