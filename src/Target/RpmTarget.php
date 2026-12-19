@@ -28,8 +28,24 @@ final class RpmTarget implements TargetInterface
 
     public function build(Config $config, string $phar): string
     {
-        $top = $config->path('build/rpmbuild');
-        Filesystem::reset($top);
+        // Fedora's post-install scripts split build paths on whitespace.
+        $base = sys_get_temp_dir();
+        if (preg_match('/\s/', $base)) {
+            $base = '/tmp';
+        }
+        $top = $base . '/gtk4-rpm-' . bin2hex(random_bytes(12));
+        if (!mkdir($top, 0700)) {
+            throw new \RuntimeException('Cannot create RPM build directory');
+        }
+        try {
+            return $this->package($config, $phar, $top);
+        } finally {
+            Filesystem::remove($top);
+        }
+    }
+
+    private function package(Config $config, string $phar, string $top): string
+    {
         foreach (['SOURCES', 'SPECS', 'BUILD', 'RPMS', 'SRPMS', 'BUILDROOT'] as $dir) {
             Filesystem::ensureDir("$top/$dir");
         }

@@ -30,3 +30,14 @@ test('rpm: spec without an icon has no icon lines and no stray placeholders', fu
     assertTrue(!str_contains($spec, 'SOURCE2'));
     assertTrue(!str_contains($spec, '{{'));
 });
+
+test('rpm: package a project in a path with spaces', function (): void {
+    $target = new RpmTarget();
+    if ($target->missing() !== []) {
+        return;
+    }
+    $root = tempDir('Мої проєкти');
+    $config = fixtureConfig([], $root);
+    $phar = (new ChernegaSergiy\Gtk4Builder\PharBuilder(fixtureConfig()))->build("$root/dist");
+    assertTrue(is_file($target->build($config, $phar)));
+});
