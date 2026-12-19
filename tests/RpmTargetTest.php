@@ -44,6 +44,10 @@ final class RpmTargetTest extends \PHPUnit\Framework\TestCase
         $root = tempDir('Мої проєкти');
         $config = fixtureConfig([], $root);
         $phar = (new ChernegaSergiy\Gtk4Builder\PharBuilder(fixtureConfig()))->build("$root/dist");
-        self::assertTrue(is_file($target->build($config, $phar)));
+        $package = $target->build($config, $phar);
+        self::assertTrue(is_file($package));
+        $files = ChernegaSergiy\Gtk4Builder\Process::capture(['rpm', '-qlp', $package]);
+        self::assertStringContainsString('/usr/bin/hello', $files);
+        self::assertStringContainsString('/usr/share/hello/hello.phar', $files);
     }
 }
