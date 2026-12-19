@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+use ChernegaSergiy\Gtk4Builder\Target\AppImageTarget;
+
+test('appimage: linuxdeploy command bundles php, launcher, libs and the gtk plugin', function (): void {
+    $cmd = (new AppImageTarget())->linuxdeployCommand('/c/linuxdeploy', '/b/AppDir', 'hello', '/b/h.desktop', '/b/h.svg', ['/x/gtk4.so', '/x/ffi.so']);
+    assertSame(['/c/linuxdeploy', '--appdir', '/b/AppDir'], array_slice($cmd, 0, 3));
+    assertContains('--executable', implode(' ', $cmd));
+    assertSame(['--library', '/x/gtk4.so', '--library', '/x/ffi.so'], array_slice($cmd, 9, 4));
+    assertSame(['--icon-file', '/b/h.svg', '--plugin', 'gtk'], array_slice($cmd, -4));
+});
+
+test('appimage: no icon means no --icon-file', function (): void {
+    $cmd = (new AppImageTarget())->linuxdeployCommand('ld', '/a', 's', '/d', null, []);
+    assertTrue(!in_array('--icon-file', $cmd, true));
+});
+
+test('appimage: unavailable without the gtk4 extension, and says why', function (): void {
+    if (extension_loaded('gtk4')) {
+        return;
+    }
+    assertContains('gtk4', implode(' ', (new AppImageTarget())->missing()));
+});
+
+test('appimage: bundling a PHP that lacks a requested extension fails clearly', function (): void {
+    assertThrows(RuntimeException::class, fn () => (new AppImageTarget())->sharedExtensions(fixtureConfig(), '/nonexistent'), 'not loaded');
+});
