@@ -55,7 +55,15 @@ SH;
 
     public function testBundlingAPHPThatLacksARequestedExtensionFailsClearly(): void
     {
-        assertThrows(RuntimeException::class, fn () => (new AppImageTarget())->sharedExtensions(fixtureConfig(), '/nonexistent'), 'not loaded');
+        $dir = tempDir();
+        touch("$dir/gtk4.so");
+        $config = fixtureConfig(['php' => ['extensions' => ['missing_test_extension']]]);
+        $missing = extension_loaded('gtk4') ? 'missing_test_extension' : 'gtk4';
+        assertThrows(
+            RuntimeException::class,
+            fn () => (new AppImageTarget())->sharedExtensions($config, $dir),
+            'PHP extension "' . $missing . '" is not loaded'
+        );
     }
 
     public function testExplicitModulePathsMustMatchTheRequestedExtension(): void
