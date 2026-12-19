@@ -6,6 +6,18 @@ use ChernegaSergiy\Gtk4Builder\Launcher;
 
 final class LauncherTest extends \PHPUnit\Framework\TestCase
 {
+    public function testOnlyOptedInAppImagesConfigureGStreamer(): void
+    {
+        $config = fixtureConfig(['appimage' => ['gstreamerPlugins' => ['playback', 'playback', 'wavparse']]]);
+        self::assertSame(['playback', 'wavparse'], $config->gstreamerPlugins);
+        $source = Launcher::render($config, '', '/usr', ['gtk4'], '/usr/lib');
+        self::assertStringContainsString('%s/usr/lib/gstreamer-1.0', $source);
+        self::assertStringContainsString('GST_PLUGIN_SYSTEM_PATH_1_0', $source);
+        self::assertStringContainsString('/hello/gst-registry.bin', $source);
+        self::assertStringNotContainsString('GST_', Launcher::render($config, '/app', '', ['gtk4']));
+        self::assertStringNotContainsString('GST_', Launcher::render(fixtureConfig(), '', '/usr', ['gtk4'], '/usr/lib'));
+    }
+
     public function testFlatpakFlavourLoadsGtk4FromApp(): void
     {
         $c = Launcher::render(fixtureConfig(), '/app', '', ['gtk4']);

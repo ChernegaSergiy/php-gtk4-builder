@@ -74,6 +74,18 @@ final class AppImageTarget implements TargetInterface
         $appDir = $config->path('build/AppDir');
         Filesystem::reset($appDir);
 
+        $plugins = [];
+        if ($config->gstreamerPlugins !== []) {
+            $dir = trim(Process::capture(['pkg-config', '--variable=pluginsdir', 'gstreamer-1.0']));
+            foreach ($config->gstreamerPlugins as $name) {
+                $file = "$dir/libgst$name.so";
+                if (!is_file($file) || !is_readable($file)) {
+                    throw new \RuntimeException("Cannot read GStreamer plugin: $file");
+                }
+                $plugins[] = $file;
+            }
+        }
+
         $php = PHP_BINARY;
         $libs = $this->sharedExtensions($config, (string) ini_get('extension_dir'));
 
@@ -101,10 +113,21 @@ final class AppImageTarget implements TargetInterface
             $env['PATCHELF'] = $patch;
         }
         Process::run(
-            $this->linuxdeployCommand($this->tool('linuxdeploy'), $appDir, $slug, $desktop, $icon, array_values($libs)),
+            $this->linuxdeployCommand($this->tool('linuxdeploy'), $appDir, $slug, $desktop, $icon, [...array_values($libs), ...$plugins]),
             $config->path('build'),
             $env
         );
+
+        if ($plugins !== []) {
+            $dir = "$appDir/usr/lib/gstreamer-1.0";
+            Filesystem::ensureDir($dir);
+            foreach ($plugins as $file) {
+                $name = basename($file);
+                if (!is_file("$appDir/usr/lib/$name") || !symlink("../$name", "$dir/$name")) {
+                    throw new \RuntimeException("Cannot deploy GStreamer plugin: $name");
+                }
+            }
+        }
 
         $output = $config->path('dist') . '/' . preg_replace('/[^A-Za-z0-9._-]+/', '-', $config->name) . "-$arch.AppImage";
         Filesystem::ensureDir(dirname($output));

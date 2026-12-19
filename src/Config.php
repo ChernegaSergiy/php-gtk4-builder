@@ -26,6 +26,7 @@ final class Config
      * @param list<string> $exclude
      * @param array<string, string> $extensionPaths
      * @param list<string> $phpExtensions
+     * @param list<string> $gstreamerPlugins
      * @param list<string> $rpmDeps
      * @param list<string> $categories
      * @param array<string, mixed> $flatpak
@@ -43,6 +44,7 @@ final class Config
         public readonly string $phpMinVersion,
         public readonly array $phpExtensions,
         public readonly array $extensionPaths,
+        public readonly array $gstreamerPlugins,
         public readonly array $rpmDeps,
         public readonly string $flatpakRuntime,
         public readonly string $summary,
@@ -137,6 +139,13 @@ final class Config
         }
 
         $deps = self::object($data['deps'] ?? [], 'deps');
+        $appImage = self::object($data['appimage'] ?? [], 'appimage');
+        $plugins = self::stringList($appImage['gstreamerPlugins'] ?? [], 'appimage.gstreamerPlugins');
+        foreach ($plugins as $plugin) {
+            if (!preg_match('/^[a-zA-Z0-9_+-]+$/D', $plugin)) {
+                throw new ConfigException('Invalid GStreamer plugin name: ' . $plugin);
+            }
+        }
         $rpmDeps = self::stringList($deps['rpm'] ?? [], 'deps.rpm');
         $runtime = self::string($deps['flatpakRuntime'] ?? self::DEFAULT_RUNTIME, 'deps.flatpakRuntime');
         if (!preg_match('#^[A-Za-z0-9_.]+//[A-Za-z0-9_.-]+$#', $runtime)) {
@@ -161,6 +170,7 @@ final class Config
             phpMinVersion: $minVersion,
             phpExtensions: $extensions,
             extensionPaths: $paths,
+            gstreamerPlugins: array_values(array_unique($plugins)),
             rpmDeps: $rpmDeps,
             flatpakRuntime: $runtime,
             summary: self::oneLine(self::string($data['summary'] ?? $name . ' application', 'summary')),

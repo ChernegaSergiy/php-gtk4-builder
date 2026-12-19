@@ -70,6 +70,21 @@ Generates a manifest with modules for PHP (a minimal build derived from `php.ext
 
 ### AppImage
 
+For applications that use GStreamer, list the plugins to bundle in `gtk4-app.json`. For example, to play PCM WAV files through PulseAudio:
+
+```json
+{
+  "appimage": {
+    "gstreamerPlugins": [
+      "coreelements", "playback", "typefindfunctions", "wavparse",
+      "audioconvert", "audioresample", "volume", "autodetect", "pulseaudio"
+    ]
+  }
+}
+```
+
+Install `pkg-config`, the GStreamer development files and the selected plugins on the build machine. Use plugin names (`playback` for `libgstplayback.so`), not element names (`playbin`). The launcher scans the bundled directory in place of system plugins. Include decoders for any additional formats your application supports. Omit this option to keep the default GStreamer search paths.
+
 Bundles the `php` running the builder together with `gtk4.so` and any other shared extensions, compiles the C launcher with `gcc`, and packages everything with `linuxdeploy` (+ GTK plugin) and `appimagetool`. Tools on PATH take precedence. Missing tools are downloaded at pinned revisions and verified against SHA-256 checksums before installation and on cache reuse. `all` requires all three tools locally, including the GTK plugin. Static `micro.sfx` is not used because it cannot load `gtk4.so`.
 
 ## Development

@@ -17,6 +17,12 @@ function validConfig(array $override = []): array
 
 final class ConfigTest extends \PHPUnit\Framework\TestCase
 {
+    public function testGStreamerPluginNamesCannotContainPaths(): void
+    {
+        $this->expectException(ConfigException::class);
+        fixtureConfig(['appimage' => ['gstreamerPlugins' => ['../playback']]]);
+    }
+
     public function testMinimalConfigGetsDefaults(): void
     {
         $c = Config::fromArray(validConfig(), '/tmp/app');
