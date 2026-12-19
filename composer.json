@@ -22,9 +22,12 @@
     },
     "bin": ["bin/gtk4-build"],
     "scripts": {
-        "test": "@php -d phar.readonly=0 vendor/bin/phpunit"
+        "test": "@php -d phar.readonly=0 vendor/bin/phpunit",
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5"
+        "phpunit/phpunit": "^10.5",
+        "friendsofphp/php-cs-fixer": "^3.75"
     }
 }
