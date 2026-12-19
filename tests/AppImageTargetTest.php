@@ -27,3 +27,10 @@ test('appimage: unavailable without the gtk4 extension, and says why', function 
 test('appimage: bundling a PHP that lacks a requested extension fails clearly', function (): void {
     assertThrows(RuntimeException::class, fn () => (new AppImageTarget())->sharedExtensions(fixtureConfig(), '/nonexistent'), 'not loaded');
 });
+
+test('appimage: explicit module paths must match the requested extension', function (): void {
+    $php = ['extensionPaths' => ['gtk4' => '.local/gtk4.so']];
+    assertSame($php['extensionPaths'], fixtureConfig(['php' => $php])->extensionPaths);
+    $php['extensionPaths']['gtk4'] = 'ffi.so';
+    assertThrows(RuntimeException::class, fn () => fixtureConfig(['php' => $php]), 'gtk4.so');
+});

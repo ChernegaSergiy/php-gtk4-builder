@@ -24,6 +24,7 @@ final class Config
      * @param list<string> $resources
      * @param list<string> $include
      * @param list<string> $exclude
+     * @param array<string, string> $extensionPaths
      * @param list<string> $phpExtensions
      * @param list<string> $rpmDeps
      * @param list<string> $categories
@@ -41,6 +42,7 @@ final class Config
         public readonly array $exclude,
         public readonly string $phpMinVersion,
         public readonly array $phpExtensions,
+        public readonly array $extensionPaths,
         public readonly array $rpmDeps,
         public readonly string $flatpakRuntime,
         public readonly string $summary,
@@ -122,6 +124,18 @@ final class Config
         // gtk4 itself is always required and added by the targets.
         $extensions = array_values(array_unique(array_filter($extensions, static fn (string $e): bool => $e !== 'gtk4')));
 
+        $paths = self::object($php['extensionPaths'] ?? [], 'php.extensionPaths');
+        foreach ($paths as $ext => $path) {
+            if (!in_array($ext, ['gtk4', ...$extensions], true)) {
+                throw new ConfigException("Undeclared extension in php.extensionPaths: $ext");
+            }
+            $path = self::relativePath(self::string($path, 'php.extensionPaths'), 'php.extensionPaths');
+            if (basename($path) !== "$ext.so") {
+                throw new ConfigException("Expected $ext.so in php.extensionPaths");
+            }
+            $paths[$ext] = $path;
+        }
+
         $deps = self::object($data['deps'] ?? [], 'deps');
         $rpmDeps = self::stringList($deps['rpm'] ?? [], 'deps.rpm');
         $runtime = self::string($deps['flatpakRuntime'] ?? self::DEFAULT_RUNTIME, 'deps.flatpakRuntime');
@@ -146,6 +160,7 @@ final class Config
             exclude: $exclude,
             phpMinVersion: $minVersion,
             phpExtensions: $extensions,
+            extensionPaths: $paths,
             rpmDeps: $rpmDeps,
             flatpakRuntime: $runtime,
             summary: self::oneLine(self::string($data['summary'] ?? $name . ' application', 'summary')),

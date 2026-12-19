@@ -110,6 +110,14 @@ final class AppImageTarget implements TargetInterface
             if (!extension_loaded($ext)) {
                 throw new \RuntimeException("PHP extension \"$ext\" is not loaded in the php running gtk4-build");
             }
+            if (isset($config->extensionPaths[$ext])) {
+                $so = $config->path($config->extensionPaths[$ext]);
+                if (!is_file($so) || !is_readable($so)) {
+                    throw new \RuntimeException("Cannot read configured PHP extension: $so");
+                }
+                $libs[$ext] = $so;
+                continue;
+            }
             $so = rtrim($extensionDir, '/') . "/$ext.so";
             if (is_file($so)) {
                 $libs[$ext] = $so;

@@ -38,6 +38,7 @@ See [examples/gtk4-app.json](examples/gtk4-app.json). Paths are relative to the 
 | `summary`, `license`, `categories`, `maintainer` | no | Metadata for `.desktop`, `.spec` and the changelog |
 | `php.minVersion` | no | Default `8.1` |
 | `php.extensions` | no | Default `mbstring`, `json`, `phar`; `gtk4` is always implied |
+| `php.extensionPaths` | no | AppImage overrides relative to the project, e.g. `{"gtk4":".local/gtk4.so","ffi":".local/ffi.so"}`. List additional modules in `php.extensions` and load them in the build PHP. |
 | `deps.rpm` | no | Extra `Requires:` lines |
 | `deps.flatpakRuntime` | no | Default `org.gnome.Platform//47` (the SDK is derived) |
 | `flatpak.php` | no | `version`, `url`, `sha256`, `configure` (extra `./configure` flags) |
