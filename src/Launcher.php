@@ -26,8 +26,9 @@ final class Launcher
         $lines = '';
         $count = 0;
         if ($extensionDir !== null) {
-            $lines .= "    args[n++] = \"-d\";\n    args[n++] = extdir;\n";
-            $count += 2;
+            // Ignore host ini files when using a bundled extension directory.
+            $lines .= "    args[n++] = \"-n\";\n    args[n++] = \"-d\";\n    args[n++] = extdir;\n";
+            $count += 3;
         }
         foreach ($extensions as $ext) {
             $lines .= "    args[n++] = \"-d\";\n    args[n++] = \"extension=" . $ext . "\";\n";

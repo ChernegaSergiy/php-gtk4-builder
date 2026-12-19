@@ -19,6 +19,7 @@ test('launcher: appimage flavour sets extension_dir below APPDIR', function (): 
     assertContains('"extension_dir=%s/usr/lib"', $c);
     assertContains('args[n++] = extdir;', $c);
     assertContains('"%s/usr/bin/php"', $c);
-    assertContains('char *args[argc + 8 + 1];', $c);
+    assertContains('args[n++] = "-n";', $c);
+    assertContains('char *args[argc + 9 + 1];', $c);
     assertTrue(!str_contains($c, '{{'));
 });
