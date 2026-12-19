@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChernegaSergiy\Gtk4Builder;
 
+use ChernegaSergiy\Gtk4Builder\Target\AppImageTarget;
 use ChernegaSergiy\Gtk4Builder\Target\FlatpakTarget;
 use ChernegaSergiy\Gtk4Builder\Target\RpmTarget;
 use ChernegaSergiy\Gtk4Builder\Target\TargetInterface;
@@ -72,7 +73,7 @@ final class Cli
     /** @return array<string, TargetInterface> */
     private function targets(): array
     {
-        return ['rpm' => new RpmTarget(), 'flatpak' => new FlatpakTarget()];
+        return ['rpm' => new RpmTarget(), 'flatpak' => new FlatpakTarget(), 'appimage' => new AppImageTarget()];
     }
 
     /** @return list<string> */
@@ -135,6 +136,7 @@ final class Cli
           phar        Build dist/<name>.phar
           rpm         Build dist/<name>-<version>-1.noarch.rpm
           flatpak     Build dist/<Name>.flatpak
+          appimage    Build dist/<Name>-<arch>.AppImage (downloads linuxdeploy on first use)
           all         Build every target available on this system
           help        Show this help
 
