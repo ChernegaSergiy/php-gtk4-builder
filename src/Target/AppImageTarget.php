@@ -22,10 +22,21 @@ use ChernegaSergiy\Gtk4Builder\Process;
 final class AppImageTarget implements TargetInterface
 {
     private const TOOLS = [
-        'linuxdeploy' => 'https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-%s.AppImage',
-        'appimagetool' => 'https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-%s.AppImage',
+        'linuxdeploy' => 'https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-%s.AppImage',
+        'appimagetool' => 'https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-%s.AppImage',
+        'linuxdeploy-plugin-gtk.sh' => 'https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/7a3fbc31a9e5075073ff8790f26effbac5f84453/linuxdeploy-plugin-gtk.sh',
     ];
-    private const GTK_PLUGIN_URL = 'https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh';
+    private const SHA256 = [
+        'linuxdeploy' => [
+            'aarch64' => '620095110d693282b8ebeb244a95b5e911cf8f65f76c88b4b47d16ae6346fcff',
+            'x86_64' => 'c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d',
+        ],
+        'appimagetool' => [
+            'aarch64' => 'f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158',
+            'x86_64' => 'ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0',
+        ],
+        'linuxdeploy-plugin-gtk.sh' => ['any' => 'b0f4cbc684a0103a9651f0955b635eaea0096b3a66c0f5a2c2aa337960375171'],
+    ];
     private const ARCHES = ['x86_64' => 'x86_64', 'aarch64' => 'aarch64'];
 
     public function name(): string
@@ -83,7 +94,8 @@ final class AppImageTarget implements TargetInterface
         Filesystem::write($source, Launcher::render($config, '', '/usr', array_keys($libs), '/usr/lib'));
         Launcher::compile($source, "$appDir/usr/bin/$slug");
 
-        $env = $this->environment($arch);
+        $plugin = $this->tool('linuxdeploy-plugin-gtk.sh');
+        $env = $this->environment($arch, dirname($plugin));
         Process::run(
             $this->linuxdeployCommand($this->tool('linuxdeploy'), $appDir, $slug, $desktop, $icon, array_values($libs)),
             $config->path('build'),
@@ -153,13 +165,13 @@ final class AppImageTarget implements TargetInterface
     }
 
     /** @return array<string, string> */
-    private function environment(string $arch): array
+    private function environment(string $arch, string $pluginDir): array
     {
         return [
             'ARCH' => $arch,
             'DEPLOY_GTK_VERSION' => '4',
             'APPIMAGE_EXTRACT_AND_RUN' => '1', // no FUSE needed to run the tools
-            'PATH' => Filesystem::cacheDir() . PATH_SEPARATOR . (string) getenv('PATH'),
+            'PATH' => $pluginDir . PATH_SEPARATOR . (string) getenv('PATH'),
         ];
     }
 
@@ -167,37 +179,32 @@ final class AppImageTarget implements TargetInterface
     {
         $found = $this->findTool($name);
         if ($found !== null) {
-            $this->ensureGtkPlugin();
-
             return $found;
         }
-
-        $arch = self::arch() ?? 'x86_64';
-        $path = Filesystem::cacheDir() . "/$name";
-        Http::download(sprintf(self::TOOLS[$name], $arch), $path);
-        chmod($path, 0755);
-        $this->ensureGtkPlugin();
+        $arch = self::arch();
+        $hash = self::SHA256[$name]['any'] ?? self::SHA256[$name][$arch];
+        $path = Filesystem::cacheDir() . "/$hash/$name";
+        Http::download(sprintf(self::TOOLS[$name], $arch), $path, $hash);
+        if (!chmod($path, 0755)) {
+            throw new \RuntimeException("Cannot make $name executable");
+        }
 
         return $path;
     }
 
     private function findTool(string $name): ?string
     {
-        $cached = Filesystem::cacheDir() . "/$name";
-
-        return Process::which($name) ?? (is_executable($cached) ? $cached : null);
-    }
-
-    private function ensureGtkPlugin(): void
-    {
-        if (Process::which('linuxdeploy-plugin-gtk') !== null || Process::which('linuxdeploy-plugin-gtk.sh') !== null) {
-            return;
+        $local = Process::which($name);
+        if ($name === 'linuxdeploy-plugin-gtk.sh') {
+            $local ??= Process::which('linuxdeploy-plugin-gtk');
         }
-        $plugin = Filesystem::cacheDir() . '/linuxdeploy-plugin-gtk.sh';
-        if (!is_executable($plugin)) {
-            Http::download(self::GTK_PLUGIN_URL, $plugin);
-            chmod($plugin, 0755);
+        if ($local !== null || self::arch() === null) {
+            return $local;
         }
+        $hash = self::SHA256[$name]['any'] ?? self::SHA256[$name][self::arch()];
+        $cached = Filesystem::cacheDir() . "/$hash/$name";
+
+        return is_executable($cached) && hash_file('sha256', $cached) === $hash ? $cached : null;
     }
 
     private static function arch(): ?string

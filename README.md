@@ -63,7 +63,7 @@ Generates a manifest with modules for PHP (a minimal build derived from `php.ext
 
 ### AppImage
 
-Bundles the `php` running the builder together with `gtk4.so` and any other shared extensions, compiles the C launcher with `gcc`, and packages everything with `linuxdeploy` (+ GTK plugin) and `appimagetool`. Those tools are downloaded into `~/.cache/gtk4-build/` on first use; `all` only includes AppImage once they are cached. Static `micro.sfx` is not used because it cannot load `gtk4.so`.
+Bundles the `php` running the builder together with `gtk4.so` and any other shared extensions, compiles the C launcher with `gcc`, and packages everything with `linuxdeploy` (+ GTK plugin) and `appimagetool`. Tools on PATH take precedence. Missing tools are downloaded at pinned revisions and verified against SHA-256 checksums before installation and on cache reuse. `all` requires all three tools locally, including the GTK plugin. Static `micro.sfx` is not used because it cannot load `gtk4.so`.
 
 ## Development
 
