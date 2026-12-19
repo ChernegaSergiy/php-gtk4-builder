@@ -6,16 +6,23 @@ use ChernegaSergiy\Gtk4Builder\Config;
 use ChernegaSergiy\Gtk4Builder\PharBuilder;
 use ChernegaSergiy\Gtk4Builder\Process;
 
-function fixtureConfig(array $extra = []): Config
+function fixtureConfig(array $extra = [], ?string $root = null): Config
 {
     return Config::fromArray($extra + [
         'id' => 'org.example.Hello', 'name' => 'Hello', 'version' => '1.0.0',
         'entry' => 'bin/hello', 'include' => ['src'],
-    ], __DIR__ . '/fixtures/app');
+    ], $root ?? __DIR__ . '/fixtures/app');
 }
 
 test('phar: collect honours include and default excludes', function (): void {
-    $files = array_keys((new PharBuilder(fixtureConfig(['include' => ['src', '.git']])))->collect());
+    // Git cannot track a nested .git directory, so the fixture creates it at runtime.
+    $root = tempDir();
+    exec('cp -r ' . escapeshellarg(__DIR__ . '/fixtures/app/.') . ' ' . escapeshellarg($root));
+    if (!is_dir("$root/.git")) {
+        mkdir("$root/.git");
+    }
+    file_put_contents("$root/.git/HEAD", 'ref: refs/heads/main');
+    $files = array_keys((new PharBuilder(fixtureConfig(['include' => ['src', '.git']], $root)))->collect());
     assertSame(['bin/hello', 'src/Greeter.php'], $files);
 });
 
