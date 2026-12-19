@@ -96,6 +96,10 @@ final class AppImageTarget implements TargetInterface
 
         $plugin = $this->tool('linuxdeploy-plugin-gtk.sh');
         $env = $this->environment($arch, dirname($plugin));
+        // Prefer the host patchelf for modern ELF relocations.
+        if (!getenv('PATCHELF') && ($patch = Process::which('patchelf')) !== null) {
+            $env['PATCHELF'] = $patch;
+        }
         Process::run(
             $this->linuxdeployCommand($this->tool('linuxdeploy'), $appDir, $slug, $desktop, $icon, array_values($libs)),
             $config->path('build'),
