@@ -1,20 +1,20 @@
 {
-  "id": "ua.chernegasergiy.Codance",
-  "name": "Codance",
-  "version": "0.1.0",
-  "entry": "bin/codance",
+  "id": "ua.chernegasergiy.Notes",
+  "name": "Notes",
+  "version": "1.0.0",
+  "entry": "bin/notes",
   "icon": "assets/icon.svg",
   "include": ["src", "assets", "vendor"],
-  "summary": "A code editor written with php-gtk4",
-  "license": "MIT",
-  "categories": ["Development", "TextEditor", "GTK"],
+  "summary": "A lightweight Markdown note-taking app written with php-gtk4",
+  "license": "CSSM-ULv2",
+  "categories": ["Utility", "TextEditor", "GTK"],
   "maintainer": "Serhii Cherneha <chernegasergiy3@gmail.com>",
   "php": {
     "minVersion": "8.1",
-    "extensions": ["ffi", "mbstring", "json", "phar"]
+    "extensions": ["mbstring", "json", "phar", "sqlite3"]
   },
   "deps": {
-    "rpm": ["gstreamer1-plugins-base", "gstreamer1-plugins-good"],
+    "rpm": ["sqlite-libs"],
     "flatpakRuntime": "org.gnome.Platform//47"
   },
   "flatpak": {
