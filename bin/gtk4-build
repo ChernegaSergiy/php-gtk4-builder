@@ -12,7 +12,7 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 if (!class_exists(Cli::class)) {
-    require __DIR__ . '/../src/autoload.php';
+    require __DIR__ . '/../vendor/autoload.php';
 }
 
 // \Phar refuses to write archives while phar.readonly is on (the default),
