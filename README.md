@@ -48,24 +48,21 @@ cannot leave the project directory.
 
 ## Targets
 
-**PHAR**: `\Phar` with a `#!/usr/bin/env php` stub, written to `dist/<name>.phar` and made
-executable. The builder re-runs itself with `phar.readonly=0` when needed.
+### PHAR
 
-**RPM**: a noarch package; installs the PHAR to `/usr/share/<name>/` and links it from
-`/usr/bin/<name>`. It `Requires:` `php-cli`, `php-gtk4`, `php-<ext>` for each extension and
-`deps.rpm`. Needs `rpmbuild`.
+Builds an executable `dist/<name>.phar` using `\Phar` with a `#!/usr/bin/env php` stub. The builder re-runs itself with `phar.readonly=0` when needed.
 
-**Flatpak**: generates a manifest with modules for PHP (a minimal build, flags derived from
-`php.extensions`), php-gtk4 and the app, plus a tiny C launcher compiled with `gcc` inside the
-sandbox. The PHP checksum is taken from `flatpak.php.sha256`, else php.net's release metadata,
-else computed from the download; pin it for reproducible builds. Needs `flatpak-builder`
-and `flatpak`.
+### RPM
 
-**AppImage**: bundles the `php` that runs the builder together with `gtk4.so` and any other
-shared extensions, compiles the launcher with `gcc`, and uses `linuxdeploy` (+ GTK plugin) and
-`appimagetool`, downloaded into `~/.cache/gtk4-build/` on first use. `all` only includes it
-once those tools are cached. A static `micro.sfx` is not used because a static PHP cannot load
-the native `gtk4.so`.
+Creates a `noarch` package that installs the PHAR to `/usr/share/<name>/` and links it from `/usr/bin/<name>`. It adds `Requires:` for `php-cli`, `php-gtk4`, `php-<ext>` for each extension, and `deps.rpm`. Needs `rpmbuild`.
+
+### Flatpak
+
+Generates a manifest with modules for PHP (a minimal build derived from `php.extensions`), `php-gtk4`, and the app, plus a small C launcher compiled with `gcc` inside the sandbox. The PHP checksum comes from `flatpak.php.sha256`, falling back to `php.net` release metadata or the downloaded archive; pin it for reproducible builds. Needs `flatpak-builder` and `flatpak`.
+
+### AppImage
+
+Bundles the `php` running the builder together with `gtk4.so` and any other shared extensions, compiles the C launcher with `gcc`, and packages everything with `linuxdeploy` (+ GTK plugin) and `appimagetool`. Those tools are downloaded into `~/.cache/gtk4-build/` on first use; `all` only includes AppImage once they are cached. Static `micro.sfx` is not used because it cannot load `gtk4.so`.
 
 ## Development
 
