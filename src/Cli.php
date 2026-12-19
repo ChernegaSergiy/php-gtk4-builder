@@ -12,7 +12,7 @@ use ChernegaSergiy\Gtk4Builder\Target\TargetInterface;
 /** Command line front end: gtk4-build <command> [options]. */
 final class Cli
 {
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     /** @param resource $out */
     public function __construct(private $out = STDOUT, private $err = STDERR)

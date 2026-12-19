@@ -34,7 +34,7 @@ final class CliTest extends \PHPUnit\Framework\TestCase
         [$code, $out] = runCli(['--help']);
         self::assertSame(0, $code);
         self::assertStringContainsString('Usage: gtk4-build', $out);
-        self::assertStringContainsString('gtk4-build 0.2.0', runCli(['-V'])[1]);
+        self::assertStringContainsString('gtk4-build 0.3.0', runCli(['-V'])[1]);
         self::assertSame(1, runCli([])[0]);
         self::assertStringContainsString('Unknown command', runCli(['nope'])[2]);
         self::assertStringContainsString('Unknown option', runCli(['--zzz'])[2]);
