@@ -21,6 +21,7 @@ final class Config
     private const DEFAULT_CATEGORIES = ['Utility', 'GTK'];
 
     /**
+     * @param list<string> $resources
      * @param list<string> $include
      * @param list<string> $exclude
      * @param list<string> $phpExtensions
@@ -36,6 +37,7 @@ final class Config
         public readonly string $entry,
         public readonly ?string $icon,
         public readonly array $include,
+        public readonly array $resources,
         public readonly array $exclude,
         public readonly string $phpMinVersion,
         public readonly array $phpExtensions,
@@ -137,6 +139,10 @@ final class Config
             entry: $entry,
             icon: $icon,
             include: $include,
+            resources: array_map(
+                static fn (string $path): string => self::relativePath($path, 'resources'),
+                self::stringList($data['resources'] ?? [], 'resources')
+            ),
             exclude: $exclude,
             phpMinVersion: $minVersion,
             phpExtensions: $extensions,

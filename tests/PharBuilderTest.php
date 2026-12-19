@@ -50,3 +50,14 @@ test('phar: symlink to the phar still runs (RPM layout)', function (): void {
     symlink($phar, "$dist/hello-link");
     assertSame('Hello, world!', Process::capture(["$dist/hello-link"]));
 });
+
+test('phar: native resources have real paths and temporary files are cleaned up', function (): void {
+    $root = tempDir();
+    mkdir("$root/assets");
+    file_put_contents("$root/assets/style.css", 'body {}');
+    file_put_contents("$root/main.php", '<?php echo realpath(__DIR__ . "/assets/style.css");');
+    $config = fixtureConfig(['entry' => 'main.php', 'include' => [], 'resources' => ['assets']], $root);
+    $path = Process::capture([(new PharBuilder($config))->build(tempDir())]);
+    assertTrue(str_ends_with($path, '/assets/style.css'));
+    assertTrue(!file_exists(dirname($path, 2)));
+});

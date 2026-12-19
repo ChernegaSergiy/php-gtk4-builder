@@ -65,7 +65,7 @@ final class PharBuilder
         }
 
         $files = [];
-        foreach (array_unique([...$this->config->include, $this->config->entry]) as $relative) {
+        foreach (array_unique([...$this->config->include, ...$this->config->resources, $this->config->entry]) as $relative) {
             $absolute = $this->config->path($relative);
             if (!file_exists($absolute)) {
                 throw new \RuntimeException("Path listed in gtk4-app.json does not exist: $relative");
@@ -86,6 +86,12 @@ final class PharBuilder
 
     public function stub(): string
     {
+        if ($this->config->resources !== []) {
+            return Template::renderFile('filesystem-stub.php.tpl', [
+                'entry' => var_export('/' . $this->config->entry, true),
+            ]);
+        }
+
         $entry = var_export('phar://' . self::ALIAS . '/' . $this->config->entry, true);
 
         return "#!/usr/bin/env php\n<?php\nPhar::mapPhar('" . self::ALIAS . "');\nrequire $entry;\n__HALT_COMPILER();\n";

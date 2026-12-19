@@ -33,6 +33,7 @@ See [examples/gtk4-app.json](examples/gtk4-app.json). Paths are relative to the 
 | `entry` | yes | Script started by the PHAR; its `#!` line is stripped |
 | `icon` | no | `.svg` or `.png`, installed as `<id>.<ext>` |
 | `include` | no | Files and directories added to the PHAR (the entry is always added) |
+| `resources` | no | Extra files or directories for native loaders. Enables filesystem extraction at startup. |
 | `exclude` | no | `fnmatch` patterns; default `.git`, `.github`, `.gitignore`, `.DS_Store` |
 | `summary`, `license`, `categories`, `maintainer` | no | Metadata for `.desktop`, `.spec` and the changelog |
 | `php.minVersion` | no | Default `8.1` |
@@ -48,6 +49,8 @@ See [examples/gtk4-app.json](examples/gtk4-app.json). Paths are relative to the 
 ### PHAR
 
 Builds an executable `dist/<name>.phar` using `\Phar` with a `#!/usr/bin/env php` stub. The builder re-runs itself with `phar.readonly=0` when needed.
+
+For GTK applications that pass local paths to native libraries, set `"resources": ["resources", "assets"]` using directories present in your project. The launcher extracts the entire application into a private temporary directory on each run so paths relative to `__DIR__` work unchanged. Normal shutdown removes this directory. Store persistent data outside it. Leave `resources` empty to run directly from the archive.
 
 ### RPM
 
