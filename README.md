@@ -19,7 +19,14 @@ composer require --dev chernegasergiy/php-gtk4-builder
 vendor/bin/gtk4-build phar
 ```
 
-or clone this repository and run `bin/gtk4-build`.
+To run from a checkout, generate the Composer autoloader first. Pass the path to the application configuration when running from the builder directory.
+
+```sh
+git clone https://github.com/ChernegaSergiy/php-gtk4-builder.git
+cd php-gtk4-builder
+composer install
+bin/gtk4-build phar -c ../my-app/gtk4-app.json
+```
 
 ## gtk4-app.json
 
