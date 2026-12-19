@@ -5,10 +5,10 @@ as a **PHAR**, an **RPM**, a **Flatpak** or an **AppImage**, driven by a single
 `gtk4-app.json`. No dependencies beyond PHP 8.1+ (`phar`, `json`); no shell scripts.
 
 ```sh
-gtk4-build phar       # dist/codance.phar
-gtk4-build rpm        # dist/codance-0.1.0-1.noarch.rpm
-gtk4-build flatpak    # dist/Codance.flatpak
-gtk4-build appimage   # dist/Codance-x86_64.AppImage
+gtk4-build phar       # dist/notes.phar
+gtk4-build rpm        # dist/notes-1.0.0-1.noarch.rpm
+gtk4-build flatpak    # dist/Notes.flatpak
+gtk4-build appimage   # dist/Notes-x86_64.AppImage
 gtk4-build all        # phar + every target that is available on this system
 ```
 
@@ -30,7 +30,7 @@ cannot leave the project directory.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | Reverse-DNS application id, e.g. `ua.chernegasergiy.Codance` |
+| `id` | yes | Reverse-DNS application id, e.g. `ua.chernegasergiy.Notes` |
 | `name` | yes | Display name; the lowercased form is the binary/package name |
 | `version` | yes | `1.2.3` or `1.2.3-beta.1` (becomes `1.2.3~beta.1` in RPM) |
 | `entry` | yes | Script started by the PHAR; its `#!` line is stripped |
