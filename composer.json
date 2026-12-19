@@ -24,7 +24,8 @@
     "scripts": {
         "test": "@php -d phar.readonly=0 vendor/bin/phpunit",
         "cs:check": "php-cs-fixer fix --dry-run --diff",
-        "cs:fix": "php-cs-fixer fix"
+        "cs:fix": "php-cs-fixer fix",
+        "test:coverage": "@php -d phar.readonly=0 vendor/bin/phpunit --coverage-clover clover.xml --coverage-text"
     },
     "require-dev": {
         "phpunit/phpunit": "^10.5",
