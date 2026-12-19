@@ -64,6 +64,19 @@ For GTK applications that pass local paths to native libraries, set `"resources"
 
 Creates a `noarch` package that installs the PHAR to `/usr/share/<name>/` and links it from `/usr/bin/<name>`. It adds `Requires:` for `php-cli`, `php-gtk4`, `php-<ext>` for each extension, and `deps.rpm`. Needs `rpmbuild`.
 
+If your Fedora repositories do not provide `php-gtk4`, build the [companion RPM](examples/php-gtk4.spec) against the PHP packages on your target Fedora release. With `rpm-build`, `rpmdevtools` and the DNF builddep plugin installed, run these commands from the builder repository:
+
+```sh
+sudo dnf builddep examples/php-gtk4.spec
+rpmdev-setuptree
+spectool -g -R examples/php-gtk4.spec
+rpmbuild -bb examples/php-gtk4.spec
+```
+
+Install the resulting `php-gtk4` RPM and your application RPM together with `dnf install` using their local paths. DNF can then resolve extensions such as `php-ffi` from Fedora. Rebuild the extension when the PHP API or Zend ABI changes.
+
+For applications that use GStreamer through FFI, include `ffi` in `php.extensions` and declare the native playback dependencies in `deps.rpm`. For example, PCM WAV playback with PulseAudio on Fedora uses `gstreamer1-plugins-base` and `gstreamer1-plugins-good`.
+
 ### Flatpak
 
 Generates a manifest with modules for PHP (a minimal build derived from `php.extensions`), `php-gtk4`, and the app, plus a small C launcher compiled with `gcc` inside the sandbox. The PHP checksum comes from `flatpak.php.sha256`, falling back to `php.net` release metadata or the downloaded archive; pin it for reproducible builds. Needs `flatpak-builder` and `flatpak`.
