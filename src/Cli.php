@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace ChernegaSergiy\Gtk4Builder;
 
+use ChernegaSergiy\Gtk4Builder\Target\RpmTarget;
+use ChernegaSergiy\Gtk4Builder\Target\TargetInterface;
+
 /** Command line front end: gtk4-build <command> [options]. */
 final class Cli
 {
@@ -65,20 +68,61 @@ final class Cli
         }
     }
 
+    /** @return array<string, TargetInterface> */
+    private function targets(): array
+    {
+        return ['rpm' => new RpmTarget()];
+    }
+
     /** @return list<string> */
     private function commands(): array
     {
-        return ['phar'];
+        return ['phar', ...array_keys($this->targets()), 'all'];
     }
 
     private function dispatch(string $command, Config $config): int
     {
-        $dist = $config->path('dist');
-
-        $phar = (new PharBuilder($config))->build($dist);
+        $phar = (new PharBuilder($config))->build($config->path('dist'));
         $this->line('Built ' . $this->relative($config, $phar));
+        if ($command === 'phar') {
+            return 0;
+        }
 
-        return 0;
+        if ($command !== 'all') {
+            return $this->buildTarget($this->targets()[$command], $config, $phar) ? 0 : 1;
+        }
+
+        $failed = false;
+        foreach ($this->targets() as $target) {
+            $missing = $target->missing();
+            if ($missing !== []) {
+                $this->line(sprintf('Skipping %s: missing %s', $target->name(), implode(', ', $missing)));
+                continue;
+            }
+            $failed = !$this->buildTarget($target, $config, $phar) || $failed;
+        }
+
+        return $failed ? 1 : 0;
+    }
+
+    private function buildTarget(TargetInterface $target, Config $config, string $phar): bool
+    {
+        $missing = $target->missing();
+        if ($missing !== []) {
+            $this->fail(sprintf('Cannot build %s, missing: %s', $target->name(), implode(', ', $missing)));
+
+            return false;
+        }
+        try {
+            $this->line('Building ' . $target->name() . '...');
+            $this->line('Built ' . $this->relative($config, $target->build($config, $phar)));
+
+            return true;
+        } catch (ProcessException | \RuntimeException $e) {
+            $this->fail($target->name() . ': ' . $e->getMessage());
+
+            return false;
+        }
     }
 
     private function usage(): string
@@ -88,6 +132,8 @@ final class Cli
 
         Commands:
           phar        Build dist/<name>.phar
+          rpm         Build dist/<name>-<version>-1.noarch.rpm
+          all         Build every target available on this system
           help        Show this help
 
         Options:
