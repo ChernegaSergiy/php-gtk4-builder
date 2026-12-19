@@ -22,6 +22,6 @@
     },
     "bin": ["bin/gtk4-build"],
     "scripts": {
-        "test": "php tests/run.php"
+        "test": "php -d phar.readonly=0 tests/run.php"
     }
 }
