@@ -68,6 +68,23 @@ Creates a `noarch` package that installs the PHAR to `/usr/share/<name>/` and li
 
 Generates a manifest with modules for PHP (a minimal build derived from `php.extensions`), `php-gtk4`, and the app, plus a small C launcher compiled with `gcc` inside the sandbox. The PHP checksum comes from `flatpak.php.sha256`, falling back to `php.net` release metadata or the downloaded archive; pin it for reproducible builds. Needs `flatpak-builder` and `flatpak`.
 
+The default permissions cover the graphical interface. For a music player, add `--socket=pulseaudio` for audio playback. Include `--filesystem=xdg-music:ro` only if the player reads the user's Music directory directly. `flatpak.finishArgs` replaces the entire default list, so keep the display permissions your application needs.
+
+```json
+{
+  "flatpak": {
+    "finishArgs": [
+      "--share=ipc",
+      "--socket=wayland",
+      "--socket=fallback-x11",
+      "--device=dri",
+      "--socket=pulseaudio",
+      "--filesystem=xdg-music:ro"
+    ]
+  }
+}
+```
+
 ### AppImage
 
 For applications that use GStreamer, list the plugins to bundle in `gtk4-app.json`. For example, to play PCM WAV files through PulseAudio:
