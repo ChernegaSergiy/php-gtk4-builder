@@ -95,7 +95,7 @@ final class Cli
 
         $failed = false;
         foreach ($this->targets() as $target) {
-            $missing = $target->missing();
+            $missing = $target->missing(true);
             if ($missing !== []) {
                 $this->line(sprintf('Skipping %s: missing %s', $target->name(), implode(', ', $missing)));
                 continue;

@@ -21,7 +21,7 @@ final class RpmTarget implements TargetInterface
         return 'rpm';
     }
 
-    public function missing(): array
+    public function missing(bool $strict = false): array
     {
         return Process::which('rpmbuild') === null ? ['rpmbuild (package "rpm-build")'] : [];
     }

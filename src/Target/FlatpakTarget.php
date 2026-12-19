@@ -68,7 +68,7 @@ final class FlatpakTarget implements TargetInterface
         return 'flatpak';
     }
 
-    public function missing(): array
+    public function missing(bool $strict = false): array
     {
         $missing = [];
         foreach (['flatpak-builder', 'flatpak'] as $tool) {
