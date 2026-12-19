@@ -170,6 +170,7 @@ final class AppImageTarget implements TargetInterface
         return [
             'ARCH' => $arch,
             'DEPLOY_GTK_VERSION' => '4',
+            'NO_STRIP' => '1', // Bundled binutils may not understand the host's ELF sections.
             'APPIMAGE_EXTRACT_AND_RUN' => '1', // no FUSE needed to run the tools
             'PATH' => $pluginDir . PATH_SEPARATOR . (string) getenv('PATH'),
         ];
