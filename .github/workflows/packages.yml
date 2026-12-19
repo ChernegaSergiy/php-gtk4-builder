@@ -1,0 +1,81 @@
+name: Package integration tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [phar, rpm, appimage, flatpak]
+    env:
+      GTK_A11Y: none
+      GSK_RENDERER: cairo
+      GSETTINGS_BACKEND: memory
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-dev libgtk-4-dev libadwaita-1-dev \
+            libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-pulseaudio pulseaudio pulseaudio-utils xvfb xauth dbus-x11
+          sudo update-alternatives --set php /usr/bin/php8.3
+          composer install --no-dev --no-interaction --prefer-dist
+      - uses: actions/checkout@v7
+        if: matrix.target != 'flatpak'
+        with:
+          repository: ChernegaSergiy/php-gtk4
+          ref: 7f01fcc816d07a56a8961c3a4807346e23c4c2f9
+          path: php-gtk4
+          persist-credentials: false
+      - name: Compile GTK bindings
+        if: matrix.target != 'flatpak'
+        working-directory: php-gtk4
+        run: |
+          phpize8.3
+          ./configure --with-php-config=/usr/bin/php-config8.3 --with-gtk4
+          make -j2
+          sudo install -m755 modules/gtk4.so "$(php-config8.3 --extension-dir)/gtk4.so"
+          echo extension=gtk4.so | sudo tee /etc/php/8.3/cli/conf.d/40-gtk4.ini
+          php --ri gtk4
+      - name: Install packaging tools
+        run: |
+          case "${{ matrix.target }}" in
+            rpm) sudo apt-get install -y rpm cpio ;;
+            appimage) sudo apt-get install -y patchelf librsvg2-bin libgtk-4-bin ;;
+            flatpak)
+              sudo apt-get install -y flatpak flatpak-builder
+              flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+              ;;
+          esac
+      - name: Build and run the package
+        working-directory: tests/integration
+        shell: bash
+        run: |
+          php -d phar.readonly=0 ../../bin/gtk4-build "${{ matrix.target }}"
+          pulseaudio --start --exit-idle-time=-1
+          case "${{ matrix.target }}" in
+            phar) bash check-playback.sh dist/builderprobe.phar ;;
+            rpm)
+              rpm -qpR dist/*.rpm | grep -Fx php-gtk4
+              mkdir extracted
+              (cd extracted && rpm2cpio ../dist/*.rpm | cpio -idm)
+              bash check-playback.sh extracted/usr/bin/builderprobe
+              ;;
+            appimage) bash check-playback.sh dist/*.AppImage ;;
+            flatpak)
+              flatpak install --user --bundle --noninteractive dist/BuilderProbe.flatpak
+              bash check-playback.sh flatpak io.github.ChernegaSergiy.BuilderProbe
+              ;;
+          esac

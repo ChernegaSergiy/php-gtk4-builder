@@ -1,0 +1,27 @@
+{
+  "id": "io.github.ChernegaSergiy.BuilderProbe",
+  "name": "BuilderProbe",
+  "version": "1.0.0",
+  "entry": "main.php",
+  "icon": "assets/icon.svg",
+  "resources": ["assets"],
+  "php": {"extensions": ["ffi", "json", "phar"]},
+  "deps": {
+    "rpm": ["gstreamer1-plugins-base", "gstreamer1-plugins-good"],
+    "flatpakRuntime": "org.gnome.Platform//49"
+  },
+  "appimage": {
+    "gstreamerPlugins": [
+      "coreelements", "playback", "typefindfunctions", "wavparse",
+      "audioconvert", "audioresample", "volume", "pulseaudio"
+    ]
+  },
+  "flatpak": {
+    "php": {
+      "version": "8.4.29",
+      "sha256": "f9b561a9990affaf48d0bec376a6b8c15c3324db0eac178b2a90a31bd285db47"
+    },
+    "phpGtk4": {"commit": "7f01fcc816d07a56a8961c3a4807346e23c4c2f9"},
+    "finishArgs": ["--share=ipc", "--socket=x11", "--socket=pulseaudio"]
+  }
+}
